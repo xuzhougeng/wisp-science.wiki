@@ -1,3 +1,5 @@
+*English · [简体中文](Getting-Started-zh)*
+
 # Getting Started
 
 ## Install

@@ -1,3 +1,5 @@
+*English · [简体中文](Home-zh)*
+
 # Wisp Science
 
 An open-source, local-first desktop research workbench. You talk to a model; it

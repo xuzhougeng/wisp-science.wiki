@@ -1,3 +1,5 @@
+*English · [简体中文](Built-in-Tools-zh)*
+
 # Built-in Tools
 
 These are the tools the agent has without installing anything. Skills and MCP

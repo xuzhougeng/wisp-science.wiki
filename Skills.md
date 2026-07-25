@@ -1,3 +1,5 @@
+*English · [简体中文](Skills-zh)*
+
 # Skills
 
 A **skill** is a packaged workflow — instructions, conventions and often helper

@@ -1,3 +1,5 @@
+*English · [简体中文](Bioinformatics-Databases-zh)*
+
 # Bioinformatics Databases
 
 Wisp bundles **24 MCP servers** covering roughly **80 public biology and

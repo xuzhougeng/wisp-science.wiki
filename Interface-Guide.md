@@ -1,3 +1,5 @@
+*English · [简体中文](Interface-Guide-zh)*
+
 # Interface Guide
 
 Three columns: sessions on the left, the conversation in the middle, and a
