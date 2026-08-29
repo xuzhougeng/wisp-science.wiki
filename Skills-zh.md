@@ -2,101 +2,107 @@
 
 # 技能
 
-**技能（skill）**是一份打包好的工作流——包含指令、约定，通常还有辅助脚本——当你的请求匹配上时 agent 会自动加载。Wisp 内置了 **42 个**。
+**技能** 是一份 SKILL.md 包装——说明、约定，有时还有脚本。请求对上了，Agent 就会加载。v1.7.1 内置 **34** 个技能目录。设置页标题写着 **34 visible · 34/34 enabled**。
 
-你不需要按名字调用。你描述任务（"折叠这条序列"、"找反对这个结论的文献"、"把这张图弄到能发表的水平"），匹配的技能自己加载。每个技能的 description 存在的意义就是让这个匹配足够可靠。
+用自然语言描述任务就行。也可以给下一轮指定技能：在输入框打 /，选一个。这个芯片只约束这一轮，不会改项目配置。
 
-技能放在仓库的 `skills/` 下，并被打包进安装包，所以发行版不需要源码树就能用。
+![斜杠选择器](images/13-slash.png)
 
----
+## 设置 → 技能
 
-## 结构预测与蛋白设计
+**设置 → 技能** 列出所有发现到的技能，带范围和源路径。
 
-GPU 驱动的折叠、对接和反向折叠模型。全部属于 `biomodels` 分类；除 MPNN 系列外都声明了 `requirements: [gpu]`。
+- **Add skill** — 从 SKILL.md、技能文件夹或 ZIP 安装/更新全局技能。
+- **Reload skills** — 不用重启就能重扫。新发现的默认启用；你关掉的仍关掉。
+- **Enable visible** / **Disable visible** — 按当前筛选批量开关。
+- 只属于当前项目的技能放 <项目>/.wisp/skills/<名字>/SKILL.md，再点 Reload skills。
+- 这里只能删全局技能。插件技能在插件卡片上管。
+- 改动自动保存，对新会话生效。
 
-| 技能 | 作用 | GPU |
-|---|---|:--:|
-| `alphafold2` | 通过 ColabFold runner 做单体与多聚体结构预测。也能用自洽 pLDDT、ipTM、RMSD 验证设计序列。 | ✅ |
-| `openfold3` | 用 OpenFold3 做结构预测——AlQuraishi 实验室对 AlphaFold3 的开源权重 PyTorch 复现。 | ✅ |
-| `boltz` | 用 Boltz-2 预测蛋白/核酸/小分子复合物。 | ✅ |
-| `chai1` | 用 Chai-1 基础模型预测复合物。 | ✅ |
-| `esmfold2` | Biohub ESMFold2 全原子共折叠——单序列与 MSA 两种模式；蛋白、DNA、RNA、配体。 | ✅ |
-| `diffdock` | 用 DiffDock-L 做小分子盲对接（扩散式）。 | ✅ |
-| `proteinmpnn` | 用 ProteinMPNN 把骨架反向折叠成序列。 | |
-| `ligandmpnn` | 带配体、核酸、金属上下文的反向折叠。 | |
-| `solublempnn` | 偏向胞质可溶性的反向折叠。 | |
+![技能页，34 个已启用](images/07-skills.png)
 
-> ⚠️ **`alphafold2` 会把你的序列发给第三方。** 它使用 `api.colabfold.com` 上的公开 MMseqs2 服务器做 MSA。该站点**没有公开的服务条款或隐私政策**。每个技能都在自己的 frontmatter 里声明了所用的第三方权重和服务——在跑不能外传的序列之前，先去那里看一眼。
+同名优先级：bundled，然后 project，然后 global，然后 extra（WISP_SKILLS_PATH），然后 plugin。插件不会覆盖同名的宿主技能。
 
-## 基因组与单细胞
+## 34 个内置技能
 
-| 技能 | 作用 | GPU |
-|---|---|:--:|
-| `evo2` | 用长上下文基因组基础模型 Evo 2 对 DNA 打分、嵌入、生成。 | ✅ |
-| `borzoi` | 从序列预测全基因组功能轨迹（RNA-seq、CAGE、DNase、ChIP）；给变异的调控效应打分。 | ✅ |
-| `fair-esm2` | 用 Meta AI 的 ESM-2 做残基级和序列级蛋白嵌入。 | ✅ |
-| `scgpt` | 用 scGPT 做细胞嵌入与注释。 | ✅ |
-| `scvi-tools` | 概率式 scRNA-seq——scVI 批次校正隐空间、scANVI 半监督标签迁移、贝叶斯差异表达。 | ✅ |
+### 文献
 
-## 文献——`bear-*` 家族
+这些技能检索真论文，绝不编造引用。检索走 scimaster-cli（由 local-env-setup 安装）。
 
-九个技能共享同一条铁律：**它们检索真实论文，绝不编造引用。** 搜不到就如实说搜不到。检索走 `scimaster-cli`（由 `local-env-setup` 安装）。
-
-| 技能 | 回答的问题 |
+| 技能 | 干什么 |
 |---|---|
-| `bear-support` | "有哪些真实文献支撑这个说法？" |
-| `bear-counter` | "审稿人会拿什么打这个？"——相反结论、边界条件、复制失败，按威胁程度排序 |
-| `bear-review` | 正反一起看：支持侧最强证据 vs. 反对侧最危险的挑战 |
-| `bear-scoop` | "我的 idea 是不是已经有人做了？"——投入前的撞车地图 |
-| `bear-propose` | 立项前评估：撞车风险 + 安静区里的文献支撑 + 需要提前想清楚的挑战 |
-| `bear-map` | 围绕一个概念的知识地图，每个节点都锚定真实论文。输出 Mermaid + 独立 HTML |
-| `bear-trace` | 一个问题是怎么演化来的——向前溯源，向后补最新进展 |
-| `bear-onboard` | 快速入门新领域：概念版图（空间）+ 演化脉络（时间），一份报告 |
-| `literature-review` | 完整的多源综述，从"这方向的奠基论文是哪篇"到最终综合 |
+| `bear-support` | 这句话有哪些真文献撑着？ |
+| `bear-counter` | 审稿人会拿什么打它？ |
+| `bear-review` | 正反一起看 |
+| `bear-scoop` | 这个 idea 是不是已经有人做了？ |
+| `bear-propose` | 立项前：撞车、安静区支撑、挑战 |
+| `bear-map` | 围着一个词画概念图，节点锚定真论文 |
+| `bear-trace` | 这个问题怎么演化到今天 |
+| `bear-onboard` | 快速入门一个陌生领域 |
+| `literature-review` | 多源综述；每条引用都来自当场检索 |
+| `audit-biomedical-paper-evidence` | 审你提供的论文：图、机制、因果、边界 |
 
-`bear-support` 和 `bear-counter` 配对最好用——对同一段话各跑一遍，就能同时看到两个方向的证据。
+### 文档、图、写作
 
-## 文档与配图
-
-| 技能 | 作用 |
+| 技能 | 干什么 |
 |---|---|
-| `figure-composer` | 从一个论断、具体数据路径或已有图像，做出/改进可发表级的多面板配图 |
-| `figure-style` | 正确性与可读性规则；画任何图之前加载，套用角色映射的字号与样式体系 |
-| `journal-club-ppt` | 论文 PDF → 组会 PPT / 文献汇报 |
-| `paper-narrative` | 评判并重塑稿件讲的故事——Figure 1 是不是钩子、配图顺序对不对 |
-| `pdf-explore` | 回答那些必须读附件 PDF 正文才能答的问题 |
-| `indication-dossier` | 适应症档案：患者人群、流行病学、疾病生物学、标准治疗、监管先例 |
+| `figure-composer` | 投稿级拼图 |
+| `figure-style` | 可读性规则；画图前先加载 |
+| `figure-duplicate-audit` | 查重用或空洞的 panel |
+| `journal-club-ppt` | 论文 PDF 做成组会 PPT |
+| `paper-narrative` | 判断并改稿件叙事 |
+| `pdf-explore` | 必须读附件 PDF 才能答的问题 |
+| `indication-dossier` | 有来源的适应症卷宗 |
+| `social-note` | 可粘贴的小红书 / 微信 / 推文 |
+| `word-zotero-citations` | Word 里的动态 Zotero 引用 |
+| `distill-concept-books` | 把方法类书蒸馏成任务技能 |
 
-## 环境与算力
+### 环境和算力
 
-| 技能 | 作用 |
+| 技能 | 干什么 |
 |---|---|
-| `local-env-setup` | 引导本地运行时——uv/Python、给 `bear-*` 用的 Node + `scimaster-cli`、多环境生信用的 pixi |
-| `compute-env-setup` | 在指定环境上搭建并验证可复现的 Python 或 R 环境 |
-| `probe-compute-environment` | 检查已注册服务器，并持久化其硬件、调度器、运行时与权限画像 |
-| `remote-compute-ssh` | 提交可恢复的 SSH 直连 Run，带实时进度、监控不过模型 |
-| `remote-compute-modal` | 说明 Modal 边界，并把 Modal 工作负载迁移到受支持的 SSH Run |
-| `managed-model-endpoints` | 说明托管端点的边界，规划安全的接入方式 |
-| `using-model-endpoint` | 调用已配置好的模型端点，并把这次推理记为一个 Run |
+| `local-env-setup` | 引导 uv/Python、Node + scimaster-cli、pixi |
+| `compute-env-setup` | 在选定环境上搭可复现的 Python / R |
+| `probe-compute-environment` | 探测已注册主机 |
+| `remote-compute-ssh` | 可恢复的 SSH Run |
+| `pixi-environment-builder` | 创建或调试 pixi 环境 |
+| `public-data-access` | 规划 GEO / SRA / TCGA 等公共数据拉取 |
+| `singlecell-qc` | 人在回路的 scRNA-seq QC |
 
-## 扩展 Wisp
+### 扩展和其他
 
-| 技能 | 作用 |
+| 技能 | 干什么 |
 |---|---|
-| `customize` | 创建专家或项目内技能，用的是 Wisp 真实暴露的工具 |
-| `skill-creator` | 编写、校验、评测技能——包括调触发用的 description |
-| `self-awareness` | Wisp 真实的工具面与运行时边界；判断某件事该用哪个工具时查它 |
+| `customize` | 做一个专家或项目本地技能 |
+| `skill-creator` | 编写、校验、评估技能 |
+| `self-awareness` | Wisp 真正的工具面 |
+| `custom-theme` | 按文档变量写 theme.css |
+| `browser-use` | 驱动真实 Chrome |
+| `analysis-workflow` | 把多步分析收成可复现模块 |
+| `agent-infini` | InfiniSynapse CLI |
 
-## 其他
+v1.7.1 没有内置 GPU 生物大模型技能（alphafold2、openfold3、boltz 那些已经不在树里）。
 
-| 技能 | 作用 |
-|---|---|
-| `browser-use` | 驱动你真实的、带登录态的 Chrome——打开、阅读、点击、填表、切标签 |
-| `agent-infini` | 通过 InfiniSynapse CLI 做多轮数据分析，带数据库/RAG 上下文 |
-| `product-self-knowledge` | 关于 Anthropic 产品事实的参考，避免模型瞎猜 |
+## MCP — 设置 → 连接
 
----
+公开数据库不是 24 个分开安装的 server。v1.7.1 打进来的是 **一个精选 bio-tools 包** 加上 **ketcher**。实机设置页标题是 **Connections (23)**，下列 BioMart、bioRxiv、Cancer Models 等精选条目，可逐个开关。侧栏能力行可能显示附近的 MCP 计数（例如 24 MCP），不要把它读成「24 个独立服务器」。
 
-## 自己写一个
+**设置 → 连接**：
 
-直接说：*"给我做一个能干 X 的技能"* 就会触发 `skill-creator`。技能就是带 `SKILL.md` 的普通目录，所以项目内技能不过是你项目里的一个文件夹。`customize` 讲清了专家和技能怎么选——**专家**是存下来的 agent 人格，**技能**是可复用的工作流。
+- **Featured — Bundled Bio-Tools** — 内置包。在这里开关。
+- **Add connection** — 自定义本地命令或远程 URL。
+- **Approval scope**：Ask / Auto / Full（默认 Ask）。
+
+![连接页，精选 bio-tools](images/08-connections.png)
+
+内置 Agent 先发现工具再调用。说清数据库或目标就行。连接改动对新会话生效。密钥在操作系统钥匙串里。
+
+## 插件
+
+**设置 → 插件 → Install plugin** 可以选本地 ZIP，或带 SHA-256 的 HTTPS 资源。安装不会跑 postinstall。按项目启用。第三方插件拥有当前用户的文件权限。
+
+## 接下来
+
+- [界面指南](Interface-Guide-zh) — 斜杠命令
+- [浏览器](Browser-zh) — browser-use 需要真实 Chrome 桥
+- [配置](Configuration-zh) — SCIMaster / OpenAlex / NCBI 凭据

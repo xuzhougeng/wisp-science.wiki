@@ -4,79 +4,72 @@
 
 ## 安装
 
-从 [Releases 页面](https://github.com/xuzhougeng/wisp-science/releases)下载。安装包已内置 `skills/` 和 `mcp-servers/`，所以发行版是自包含的——不需要源码树就能拿到 42 个技能和那批生物信息学数据库。
+从 [GitHub Releases](https://github.com/xuzhougeng/wisp-science/releases) 下载。安装包已内置 `skills/` 和 `mcp-servers/`，发行版是自包含的。
 
-**Windows** 需要 WebView2 Runtime。Windows 10/11 通常自带 Evergreen Runtime，安装器在缺失时也会去装；但一个过期或损坏的 Runtime 仍可能导致主窗口出不来。见 README 的 *Windows installation and startup troubleshooting* 一节。
+| 平台 | 安装包 |
+|---|---|
+| Windows | 已签名 MSI / NSIS。需要 WebView2 Runtime（Windows 10/11 通常自带，安装器在缺失时会去装）。 |
+| macOS | 已签名并公证的 `.dmg`（Apple Silicon + Intel）。用系统 WebKit。 |
+| Linux | `.deb` / AppImage（x86_64 + aarch64）。 |
 
-**macOS** 用系统 WebKit——不需要额外东西。
+应用内更新同样走签名。Windows 代码签名由 SignPath 提供。
 
-## 第一次运行
+## 第一次打开 —— 不用 API Key
 
-1. **加一个模型。** 设置 → 模型。Wisp 支持三种服务商协议：
+1. 打开应用。项目页上有一个内置的 **示例** 项目：完整的 RNA-seq 轨迹，不用配模型也能看。
+2. 示例项目**只读**：不能新建会话，也不能发消息。用来看跑完的样子。
+3. 然后建自己的项目，再加模型。
 
-   | Provider 设置 | 对接 |
-   |---|---|
-   | `openai` | 任何 OpenAI 兼容的 Chat Completions 端点——DeepSeek、GLM、本地服务、OpenAI 本身 |
-   | `openai_responses` | OpenAI 的 Responses API |
-   | `anthropic` | Anthropic 的 API |
+![项目首页，含内置演示](images/01-home.png)
 
-   你的 key 进**操作系统钥匙串**，不进项目数据库。
+## 加一个模型
 
-2. **建一个项目。** 项目 = 一个目录 + 它自己的会话、Python/R 环境、产物和研究图谱。指向一个真实的工作目录——agent 会在那里读写。
+打开任意项目，进入 **设置 → 模型**。
 
-3. **直接提要求。** 没有开场仪式。试试：
-   - *"读一下 `data/counts.tsv`，给我看文库大小的分布"*
-   - *"找一下 FX-cell 的近期文献，哪些是真的能复现的"*
-   - *"把这条序列折叠一下，告诉我这个设计自洽不自洽"*
+如果用 **Kimi**、**GLM**、**DeepSeek**、**Kimi Coding** 或 **GLM Coding**，点页面上的 **快速配置：**，再补全模型 ID 和 API Key。
 
-## 配置本地运行时
+![模型列表](images/03-models.png)
 
-直接说：**"帮我配一下本地环境"**——`local-env-setup` 技能会接手。它会引导：
+列表上的按钮是 **Add API access**。上面是共用的 Base URL 和 API key，下面每张卡片有 Protocol、Model ID、Display name 和图片能力勾选。
 
-- **uv / Python**——首次使用时在 `.wisp/python/.venv` 建虚拟环境
-- **Node + `scimaster-cli`**——九个 `bear-*` 文献技能依赖它
-- **pixi**——用于多环境的生信工作
+1. **提供商** — OpenAI 兼容、OpenAI Responses API 或 Anthropic。
+2. **API 地址** — 服务商给的基础地址。不要自己追加 `/v1`、`/chat/completions`、`/responses` 或 `/v1/messages`，Wisp 会补路径。
+3. **显示名称** — 只影响选择器，比如 `实验室 DeepSeek`。
+4. **模型 ID** — 必须和 API 实际接受的名字一致。
+5. **最大输出 tokens / 上下文窗口** — 目录里认识的模型会自动带出文档上限。
+6. **API 密钥** — 进操作系统钥匙串，不进 SQLite。
 
-**R 是可选且需要手动装的。** 你需要自己保证 PATH 上有 `Rscript`，且该 R 环境里装了 `jsonlite`。Wisp 永远不会自动安装 R 包。
+点 **验证**，成功后再 **保存**。回到会话，在发送按钮左侧选出这个模型。
 
-## 从源码构建
+![Add API access](images/04-model-edit.png)
 
-只有开发 Wisp 本身才需要。
+Codex / Claude Code 不是 HTTP 模型。到 **设置 → 模型 → ACP Agents** 添加。见[配置](Configuration-zh)。
 
-```bash
-rustup target add wasm32-unknown-unknown
-cargo install --locked trunk
-cargo install tauri-cli --version "^2"
-```
+## 建项目，直接问
 
-另需 Rust stable 1.88+、[uv](https://docs.astral.sh/uv/)，macOS 上还要 `xcode-select --install`。
+项目 = 一个目录 + 它自己的会话、Python/R 环境、产物和研究图谱。指向一个真实的工作目录。
 
-## 命令行版
+可以这样说：
 
-同一套 agent 循环、同一批技能、同样的 Python/R REPL，没有窗口：
+- *"读一下 `data/counts.tsv`，给我看文库大小的分布"*
+- *"找一下这个基因的近期文献，哪些是真能复现的"*
+- *"帮我配一下本地环境"*
 
-```bash
-export WISP_API_KEY="<你的服务商 key>"
-export WISP_PROVIDER="openai"
-export WISP_MODEL="deepseek-v4-pro"
-cargo run -p wisp-cli
-```
+`local-env-setup` 会引导 **uv / Python**（`.wisp/python/.venv`）、给 `bear-*` 文献技能用的 **Node + `scimaster-cli`**，以及 **pixi**。**R 要自己装：** PATH 上要有 `Rscript`，环境里要有 `jsonlite`。Wisp 永远不会自动安装 R 包。
 
 ## 东西存在哪
 
 | 什么 | 存在哪 |
 |---|---|
 | 项目、会话、产物、设置 | 你磁盘上的 SQLite |
-| API key、SSH 密码 | 操作系统钥匙串——**不进**数据库 |
-| 技能 | `skills/`，已打进安装包 |
-| MCP server | `mcp-servers/`，已打进安装包 |
+| API Key、SSH 密码、频道密钥 | 操作系统钥匙串——**不进**数据库 |
+| 内置技能 | `skills/`，已打进安装包 |
+| 内置 MCP | `mcp-servers/`（`bio-tools` + ketcher） |
 | Python 虚拟环境 | 项目里的 `.wisp/python/.venv` |
-
-除了你配置的模型服务商，以及某次查询明确指向的数据库之外，没有东西离开你的机器。
 
 ## 接下来
 
-- [内置工具](Built-in-Tools-zh)——开箱即用的能力
-- [技能](Skills-zh)——42 个内置工作流
-- [执行环境](Execution-Contexts-zh)——接一台 GPU 服务器
-- [界面指南](Interface-Guide-zh)——搞清楚各处是干嘛的
+- [配置](Configuration-zh) — 设置页地图、ACP、凭据
+- [执行环境](Execution-Contexts-zh) — SSH 主机和 Run
+- [技能](Skills-zh) — 34 个内置工作流
+- [界面指南](Interface-Guide-zh) — 输入框、斜杠命令、轨迹

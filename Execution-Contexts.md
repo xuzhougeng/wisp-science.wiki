@@ -2,114 +2,86 @@
 
 # Execution Contexts
 
-An **execution context** is a place Wisp can run code. Local is always
-available. You can add WSL distributions and SSH servers, and then send work to
-a GPU box without leaving the conversation.
+An **execution context** is a place Wisp can run code: **Local** (always there), **WSL**, or **SSH**. Manage hosts in **Settings → Environments**. Which host a *conversation* may use is a separate choice — the composer **Compute** menu.
 
-Managed from **Settings → Environments**, which owns adding, importing,
-removing, configuring and probing. It does *not* control which server a given
-conversation may use — that is separate, and deliberately so.
+## Add and probe a host
 
----
+Click **+ Add SSH host**. You can also **Import all from ~/.ssh/config**. Fill:
 
-## The three kinds
+1. **Name** — what you see in chat, e.g. `gpu-lab`.
+2. **HostName**, **user**, **port**.
+3. **Auth** — prefer key / agent. The key file is a *path* on this machine (`~/.ssh/id_ed25519`). Wisp never copies the private key into SQLite.
+4. Optional notes for the agent (scheduler, partition, modules, conda).
 
-| Kind | Notes |
-|---|---|
-| **Local** | Always present, never needs configuring. |
-| **WSL** | Windows Subsystem for Linux distributions, importable as contexts. |
-| **SSH** | A remote server, reached through a registered alias, user, port and key. |
+Click **Test connection**, then add. On the list: **Probe context**, **Configure path**, **Edit server**. Probe records OS, CPU, GPU, Python, R, SLURM.
 
-Each context can point at **its own Python and R interpreters**. `local`, a WSL
-distro and each SSH server can all use different environments, with no host
-environment variables involved. Set them in Settings → Environments, or let the
-agent do it with `set_runtime_interpreter`; the **Configure path** action on a
-runtime card opens the same settings.
+You can **import ~/.ssh/config** in one shot; still probe each host. On Windows, **Import WSL** registers installed distributions.
 
----
+![Environments: Local and probed local-lab](images/05-environments.png)
 
-## Two gates you will meet
+A host that has never been probed cannot be used. That gate is not skippable.
 
-Wisp puts two deliberate obstacles between a model and your servers. Both exist
-because a wrong guess against a real cluster is expensive.
+**Project ZIP does not include SSH hosts or keys.** After you move machines, add and probe servers again.
 
-### 1. A host must be probed before it can be used
+## Compute menu and the default star
 
-**Probe** runs the bundled `probe-compute-environment` skill and persists what
-it finds: hardware, scheduler, runtimes, privileges. An SSH probe does every
-check over **one authenticated connection**.
+Registering a server does not grant it to every chat. Open the agent-options **Compute** submenu and attach the host to *this* conversation.
 
-Enabling a host that has no known-good probe opens a dialog asking you to check
-the server and probe first. This is not a warning you can wave through — the
-agent cannot use an unprobed host.
+Click the star on a row to mark it **Preferred**. Later `python` / `r` calls that omit `context_id` run there instead of local, and the host is auto-attached on first use. Pass `local` explicitly to stay on the laptop. Click the star again to clear.
 
-### 2. A server must be selected for the conversation
+## Runs that outlive chat
 
-Registering a server does not grant access to it. Each conversation selects
-which remote servers it may use, from the composer's **Compute** menu. The
-selection is **isolated per conversation**. Local compute is always available
-and always listed; the searchable menu only shows configured remote servers.
-
-Selected servers are *preferred* for suitable work — that is how you steer heavy
-jobs onto the GPU box without saying so every time.
-
----
-
-## Runs: work that outlives the conversation
-
-`run_in_context` submits a job as a **Run**. A Run is a persisted record, not a
-blocking call:
+Long work goes through a structured **Run** (`run_in_context`), not a blocking shell call:
 
 - It **survives a disconnect.** Close the laptop; the job keeps going.
-- Progress is **model-free.** `monitor_run` streams live progress cards without
-  round-tripping through the LLM, so watching a 6-hour job costs no tokens.
-- `get_run` fetches status and captured output; `cancel_run` stops it.
+- Progress is **model-free.** `monitor_run` streams live cards without spending tokens.
+- `get_run` / `cancel_run` fetch status or stop it.
 
-`transfer_between_contexts` moves files between local and remote, or between two
-remotes.
+Each conversation has its own Python/R kernel. Parallel sessions do not share in-memory state.
 
-The `remote-compute-ssh` skill covers submitting recoverable Runs in practice.
+![Compute menu with a preferred SSH host](images/12-compute.png)
 
----
+Free-form `ssh`, `scp`, and `rsync -e ssh` inside `shell` are **disabled**. Remote work always goes through the registered alias.
 
-## SSH specifics
+## File transfer
 
-**Authentication** is either an SSH key/agent (recommended) or a password. A
-password is stored **only in the OS keyring — never in the project database.**
+`transfer_between_contexts` (and Files-panel **Upload**) create a persisted `file_transfer` Run.
 
-**Batch SSH and SCP always set OpenSSH `IdentitiesOnly`.** If you use a
-non-default agent key, configure an `IdentityFile` in Wisp or in your SSH
-config, or the connection will not use the key you expect.
+| `route` | What happens |
+|---|---|
+| **auto** | Use a verified A→B trust edge if one exists; otherwise relay |
+| **direct** | Requires a verified edge. Runs on A; prefers rsync, falls back to scp |
+| **relay** | Download to a private temp dir on this machine, then upload with B’s credentials |
 
-**Free-form `ssh` and `scp` inside the `shell` tool are disabled.** Remote work
-always goes through the registered alias. This means a model cannot improvise a
-hostname, a user, or a port.
+Trust (`configure_ssh_trust`) always needs your approval. The private key never leaves A.
 
-**Failures do not auto-retry.** When a probe, upload or launch fails, Wisp opens
-a **connectivity gate** on that host: further managed attempts fail immediately
-*without contacting the server*, and a warning appears. Clearing it requires a
-manual probe after you have fixed the connection. This is intentional — a
-retry loop against a server that is down or rejecting auth is how you get
-locked out.
+Existing destinations are never overwritten. Progress shows in the composer transfer tray.
 
----
+From **Files**, pick an SSH context, open the folder, and use **Upload** or drop files. Same Run type; no agent required. See [Files and Projects](Files-and-Projects).
 
-## Known boundaries
+## Run results & cleanup
 
-- **Modal is not supported as a compute backend.** The `remote-compute-modal`
-  skill exists to explain the boundary and migrate a Modal workload to a
-  supported SSH Run.
-- **Managed model endpoints** have their own boundary; `managed-model-endpoints`
-  explains what is and is not integrated before you plan around it.
-- **Wisp never installs R packages automatically.** Python gets a `uv` venv at
-  `.wisp/python/.venv`; R uses `Rscript` from PATH and needs `jsonlite` present
-  in that environment already.
+When a Run finishes, **Run results & cleanup** lets you:
 
----
+- **Download selected** — pull chosen outputs back
+- **Delete selected** — remove chosen remote files
+- **Clean entire workspace** — wipe the Run’s remote workspace
 
-## Inspecting a live environment
+The dialog title is **Run results & cleanup**. Buttons: **Download selected**, **Delete selected**, **Clean entire workspace**.
 
-Clicking a runtime's **Python** or **R** label opens an RStudio-style in-memory
-environment table beside the runtime cards — object names, types, values and
-shapes, sizes, all bounded. **Pin** it and the table moves onto the conversation
-as a draggable window that stays available after the runtime dialog closes.
+Harvested files that were too large to pull stay on the ledger as remote artifacts. Dropping the SSH host from Settings marks those URIs **source-discarded**.
+
+## Connectivity gate
+
+A failed probe, upload or launch opens a gate on that host: further managed attempts fail *without contacting the server*. Fix the connection, then probe again. No auto-retry — that is how you avoid lockouts.
+
+Batch SSH/SCP always sets OpenSSH `IdentitiesOnly`. If you use a non-default agent key, name its `IdentityFile` in Wisp or in SSH config.
+
+## Terminal
+
+**Open terminal** on a context docks a real PTY (local shell, `wsl.exe`, or OpenSSH). Terminals are for you; Runs are for durable jobs. Scrollback is not saved to SQLite.
+
+## Next
+
+- [Files and Projects](Files-and-Projects) — Files panel, ZIP, exclusions
+- [Skills](Skills) — `remote-compute-ssh`, `probe-compute-environment`, `compute-env-setup`

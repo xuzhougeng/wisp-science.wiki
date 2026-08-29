@@ -2,103 +2,50 @@
 
 # 界面指南
 
-三栏：左边会话列表，中间对话，右边是一个由你自己拼出来的标签面板。
+三栏：左边会话，中间对话，右边是你自己拼的页签。窗口标题是 `wisp science — <项目>`。
 
----
+![工作区：分享、上下文百分比、文件面板](images/11-workspace.png)
 
-## 输入框（composer）
+## 输入框
 
-你打字的那个框。四个快捷方式覆盖了大部分操作：
+占位符：Ask anything — @ for artifacts, # for sessions, / for skills, Ctrl+K to search…
 
-| 输入 | 用途 |
+| 输入 | 作用 |
 |---|---|
-| `@` | 引用一个产物 |
-| `#` | 引用另一个会话 |
-| `/` | 按名字调用技能 |
-| `⌘K` / `Ctrl+K` | 搜索 |
-| `⌘P` / `Ctrl+P` | 动作面板 |
+| `@` | 附加产物、文件、运行时 |
+| `#` | 引用另一条会话 |
+| `/` | 命令、技能和工作流 |
+| `Ctrl+K` / `⌘K` | 搜索 |
+| `Ctrl+P` / `⌘P` | 操作面板 |
 
-回车发送，Shift+回车换行。可以拖输入框上沿调高度，也可以把文件拖进去作为附件。
+Enter 发送，Shift+Enter 换行。打 `/` 打开选择器。选中技能会给下一轮加一个芯片。
 
-**Agent 选项菜单**（滑块图标）把按对话生效的控制项收在一处：
+![斜杠命令选择器](images/13-slash.png)
 
-- **自动审查（Auto-review）**——对 agent 的产出做一遍有界的自动 reviewer
-- **审查模型**——由哪个模型来做这个审查
-- **记忆**——本项目的记忆是否参与
-- **专家**——以某个已存的 agent 人格运行
-- **算力**——本次对话可用哪些已注册服务器（见[执行环境](Execution-Contexts-zh)）
+实机选择器里至少有 `/compact`、`/fork`、`/btw`、`/rewind`、`/review`、`/remember`。另外还有 `/context`、`/share`、`/skills`、`/files`、`/upload`、`/trajectory`、`/save-as-skill`。
 
----
+`/share` 和顶栏铃铛左侧的分享按钮是同一个入口。PNG 按当前对话的 Markdown 渲染出图。
 
-## 右栏标签
+## Agent 选项
 
-右栏是你自己搭的标签条。**+** 按钮列出全部；标签可拖动排序、可单独关闭。默认打开四个（产物、Agents、文件、环境）。
+输入框旁的滑块图标。实机 v1.7.1 的行：
 
-### 产物（Artifacts）
-本次对话生成的一切——图、表、CSV、HTML——分组并可内联预览。图片有带前后翻页的查看器。有列表和网格两种视图。
+**Plan first**、**Full Permission**（只在桌面；飞书/微信开不了）、**Delegation**、**Completion**、**Auto-review**、**Analyze tool failures**、**Reviewer model**、**Memory**、**Specialist**、**Compute**（点星标设 Preferred；底下有 **Manage environments in Settings**）。
 
-### 溯源（Provenance）
-对话里的每一次工具调用，含输入和输出。这是你核对**实际跑了什么**、而不是模型说它跑了什么的地方。
+![计算子菜单](images/12-compute.png)
 
-### Notebook
-把对话里执行过的代码单元汇集成 notebook 形式。
+## 上下文用量、轨迹、分享
 
-### 文件（Files）
-项目的文件浏览器——也覆盖本次对话选中的 SSH 环境，所以不开终端也能看远程目录。
+输入框附近有一个上下文百分比。点它或发 `/context`。快满时会提示压缩或新开对话。
 
-### 环境（Environment）
-执行环境、运行时和 Run。加主机、probe、看正在跑的任务、打开某个 Python 或 R 运行时的内存对象表。
+分享按钮和铃铛之间的时间线图标（或 `/trajectory`）打开 **轨迹**。聊天界面不会被换掉。可以 **导出 HTML**。
 
-### Agents
-Agent 工作流与委派配置——`delegate_tasks` 能用的子 agent 及其契约。
+## 侧栏和会话菜单
 
-### 划线（Highlights）
-你从对话里标星的文本。点一条能跳回它的出处。
+侧栏：**New session**、**Search**、**New group**、**Files**、**Research graph**、**Publication**、**Library**。底部能力计数例如 34 skills · 24 MCP · 0 mem。
 
-### 研究图谱（Research graph）
-agent 为本项目记录的决策、文献和数据资产，按类型分组，每条的关联内联打出：
+右键会话：**Export session**、**Copy to another project...**、**Move to another project...**、Pin、Rename、Delete。
 
-```
-DECISIONS                                    1
-  Use DESeq2 over edgeR for the DE call
-    cites →      Love et al. 2014, Moderated estimation…
-    applies to → counts.tsv
-```
+![会话右键菜单](images/15-session-menu.png)
 
-这些是 agent 工作过程中通过 `research_graph` 工具写进去的。面板在你打开标签时重新拉取。
-
-### 侧边对话（Side chat）
-主对话旁边的第二个对话，用来问点东西又不想把主线带跑偏。
-
----
-
-## 收藏库（Library）
-
-跨所有项目的收藏条目——代码、图、文本，从侧边栏或 ⌘P 面板进入。
-
-它比一个书签列表多出来的地方：
-
-- **不可变版本历史。** 编辑一个收藏的代码片段会**追加**一个新版本，绝不改写旧的。v1 永远是原始版本。
-- **按版本重跑。** 任何版本都能作为"重跑这个"的请求塞进输入框，并带上条目 id 和版本号，这样回复能追溯到确切的那一版。
-- 图会连带保存生成它的代码，代码本身也有版本历史。
-
----
-
-## 会话与项目
-
-左侧栏放会话，可以分组进文件夹、可以置顶，也能在文件夹之间拖动。
-
-**项目**是最上层——每个项目有自己的目录、数据库记录、Python/R 环境和研究图谱。项目落地页列出所有项目及其会话数与状态，外加跨项目的最近会话。
-
-Wisp 能**从其他 agent 导入对话**——Codex 和 Claude 的会话会被扫描、预览并导入（带去重），于是你在别的工具里做过的事在这里也能翻到。
-
----
-
-## 其他
-
-- **终端**——真正的终端停靠区，本地或选中的 SSH 主机上。
-- **能力（Capabilities）**——已装且可用的东西：技能、MCP server、记忆。
-- **设置**——模型与服务商、环境、连接（按工具 允许/询问/拒绝）、凭据、渠道、外观。
-- **通知**——后台轮次完成会通知你；只有拥有该会话的窗口才会挂上点击跳转。
-
-明暗两套主题都支持；浅色配色取自项目 DNA 双螺旋图标。
+收藏库跨项目保存代码、图和划线。版本不可变。

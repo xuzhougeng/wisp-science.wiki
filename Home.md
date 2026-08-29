@@ -2,67 +2,53 @@
 
 # Wisp Science
 
-An open-source, local-first desktop research workbench. You talk to a model; it
-reads and writes files in your project, runs Python and R in persistent
-sessions, reaches ~80 bioinformatics databases, and can push heavy work onto a
-GPU server over SSH — all from one conversation, with everything stored on your
-own machine.
+**The open-source, local-first AI research workbench.**
 
-> **Local-first means local-first.** Projects, conversations, artifacts and
-> settings live in a SQLite database on your disk. API keys and SSH passwords
-> live in your OS keyring, never in that database. Nothing is uploaded anywhere
-> except the model provider you configure and the databases you explicitly
-> query.
+WISP — *Workspace for Intelligent Scientific Practice*.
+
+Search the literature, run Python and R, query ~80 scientific databases, and keep the trail — figures, runs, decisions, and drafts — in one project. Your data, conversations, and credentials stay on your machines.
+
+Bring your own model. Keep your science.
+
+![Home: Example project, Workspace, Import project, + New project](images/01-home.png)
+
+> **Local-first is literal.** Projects, conversations, artifacts and settings live in SQLite on your disk. API keys, SSH passwords, App Secrets and MCP tokens live in the OS keyring — never in that database. Nothing is uploaded except the model provider you configure and the databases you explicitly query.
 
 ## Start here
 
 | If you want to… | Read |
 |---|---|
-| Install it and run a first conversation | **[Getting Started](Getting-Started)** |
-| Know what the agent can actually *do* | **[Built-in Tools](Built-in-Tools)** |
-| Fold a protein, review literature, build a figure | **[Skills](Skills)** |
-| Query UniProt, PDB, ChEMBL, GEO, ClinicalTrials… | **[Bioinformatics Databases](Bioinformatics-Databases)** |
-| Run on a GPU box, an SSH server, or WSL | **[Execution Contexts](Execution-Contexts)** |
-| Find your way around the window | **[Interface Guide](Interface-Guide)** |
+| Install it and open the bundled demo | **[Getting Started](Getting-Started)** |
+| Map Settings and add a model / ACP agent | **[Configuration](Configuration)** |
+| Register SSH/WSL, submit Runs, transfer files, clean up | **[Execution Contexts](Execution-Contexts)** |
+| Browse files, export/import a project, import Codex/Claude | **[Files and Projects](Files-and-Projects)** |
+| Use bundled skills, MCP bio-tools, plugins | **[Skills](Skills)** |
+| Drive your real Chrome session | **[Browser](Browser)** |
+| Composer, slash commands, trajectory, share | **[Interface Guide](Interface-Guide)** |
+| Pair Feishu / WeChat | **[Remote Access](Remote-Access)** |
 
-## The four things Wisp adds to a chat window
+## What you can do
 
-**1. It runs code that remembers.** The `python` and `r` tools are persistent
-REPLs, not one-shot scripts. A dataframe loaded in one message is still in
-memory ten messages later. Each project gets its own environment, and each
-execution context (local, WSL, each SSH server) can point at a different
-interpreter.
+**An agent that does the work.** Bring an OpenAI-compatible or Anthropic model, or drive Codex / Claude Code over ACP. The agent reads and writes project files, runs shell, and loads reusable Skills (`SKILL.md`) without flooding the prompt. Approval gates stay on unless you opt into **Full Permission**.
 
-**2. It knows where your data lives.** [42 bundled skills](Skills) cover
-structure prediction, single-cell analysis, literature search, and figure
-composition. [24 bundled MCP servers](Bioinformatics-Databases) put roughly 80
-public biology and chemistry databases behind ordinary questions.
+**Compute from laptop to remote servers.** Persistent Python and R kernels keep variables across cells and turns. Each conversation gets its own isolated kernel. Register local, WSL, and SSH hosts once; probe hardware; submit long **Runs** with live logs. Keys stay in the OS keyring.
 
-**3. It can leave your laptop.** Register an SSH host or a WSL distribution,
-probe it once, and the agent can submit long-running GPU jobs that survive a
-disconnect — with live progress and no model in the monitoring loop. See
-[Execution Contexts](Execution-Contexts).
+**Built for science.** PubMed, GEO, and ~80 other databases through the bundled `bio-tools` MCP package (plus ketcher). Offline previews for notebooks, PDFs, Office files, and images. Isolated explorations. A Publication Workspace that freezes manuscript revisions into Evidence Capsules.
 
-**4. It keeps a record.** Generated figures, tables and files land in an
-artifact panel with the code that produced them. Starred items get immutable
-version history. Decisions, papers and data assets the agent records show up in
-a research graph. See [Interface Guide](Interface-Guide).
+**A workbench that remembers.** Restart and the full history is back. Undo a turn's file edits. Attach artifacts, files, and runtimes with `@`; search saved sessions with `#`; apply a skill with `/`. Encrypted manual sync and project transfer — nothing syncs in the background.
 
 ## Two ways to run it
 
 - **Desktop app** (Tauri + WebView) — the full interface this wiki describes.
-- **Headless CLI** (`cargo run -p wisp-cli`) — same agent loop, same skills,
-  same Python/R REPLs, no window. Good for servers and scripted runs.
+- **CLI** (`wisp-science` after install, or `cargo run -p wisp-cli` from source) — same agent loop, same skills, same Python/R REPLs, no window.
 
 ## Project links
 
 - Repository: <https://github.com/xuzhougeng/wisp-science>
+- Releases: <https://github.com/xuzhougeng/wisp-science/releases>
 - Homepage: <https://wispscience.com/>
-- License and third-party terms: see `THIRD_PARTY_LICENSES.md` in the repo and
-  in `skills/`
+- License: AGPL-3.0-only (see `THIRD_PARTY_LICENSES.md` in the repo and in `skills/`)
 
 ---
 
-*This wiki documents Wisp Science v0.23.0. Where a page describes a boundary or
-a known limitation, it says so explicitly rather than leaving it for you to
-discover.*
+*This wiki documents Wisp Science **v1.7.1** (Remote Trust). Where a page describes a boundary or a known limitation, it says so explicitly.*

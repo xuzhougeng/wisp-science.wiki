@@ -4,92 +4,72 @@
 
 ## Install
 
-Grab a release from the
-[Releases page](https://github.com/xuzhougeng/wisp-science/releases). The
-installer bundles `skills/` and `mcp-servers/`, so a release is self-contained —
-you do not need the source tree to get the 42 skills and the bioinformatics
-databases.
+Download from [GitHub Releases](https://github.com/xuzhougeng/wisp-science/releases). The installer bundles `skills/` and `mcp-servers/`, so a release is self-contained.
 
-**Windows** needs the WebView2 Runtime. Windows 10/11 usually has the Evergreen
-Runtime and the installer acquires it when missing; an outdated or damaged
-Runtime can still keep the main window from appearing. See the README's
-*Windows installation and startup troubleshooting* section.
+| Platform | Package |
+|---|---|
+| Windows | Signed MSI / NSIS. Needs the WebView2 Runtime (Windows 10/11 usually has it; the installer acquires it when missing). |
+| macOS | Signed, notarized `.dmg` (Apple Silicon + Intel). Uses system WebKit. |
+| Linux | `.deb` / AppImage (x86_64 + aarch64). |
 
-**macOS** uses the system WebKit — nothing extra.
+In-app updates are signed the same way. Windows code signing is provided by SignPath.
 
-## First run
+## First run — no API key
 
-1. **Add a model.** Settings → Models. Wisp speaks three provider protocols:
+1. Open the app. On the projects screen you will see a bundled **Example** project — a full RNA-seq trajectory you can browse without configuring a model.
+2. The example is **view-only**: you cannot create conversations or send messages there. Use it to see what a finished run looks like.
+3. Then create your own project and add a model.
 
-   | Provider setting | Talks to |
-   |---|---|
-   | `openai` | Any OpenAI-compatible Chat Completions endpoint — DeepSeek, GLM, local servers, OpenAI itself |
-   | `openai_responses` | OpenAI's Responses API |
-   | `anthropic` | Anthropic's API |
+![Home with Example project and + New project](images/01-home.png)
 
-   Your key goes into the **OS keyring**, not the project database.
+## Add a model
 
-2. **Create a project.** A project is a directory plus its own conversations,
-   Python/R environment, artifacts and research graph. Point it at a real
-   working directory — the agent reads and writes there.
+Open any project, then **Settings → Models**.
 
-3. **Ask for something.** No setup ritual. Try:
-   - *"Load `data/counts.tsv` and show me the distribution of library sizes"*
-   - *"Find recent papers on FX-cell and tell me which ones actually replicate"*
-   - *"Fold this sequence and tell me if the design is self-consistent"*
+If you use **Kimi**, **GLM**, **DeepSeek**, **Kimi Coding**, or **GLM Coding**, click **Quick setup:** and fill in the model ID and API key.
 
-## Set up the local runtime
+![Models list](images/03-models.png)
 
-Ask: **"set up my local environment"** — the `local-env-setup` skill handles it.
-It bootstraps:
+The list button is **Add API access**. Shared **Base URL** and **API key** sit at the top; each model card has Protocol, Model ID, Display name, and image-capability checkboxes.
 
-- **uv / Python** — provisions a venv at `.wisp/python/.venv` on first use
-- **Node + `scimaster-cli`** — required by the nine `bear-*` literature skills
-- **pixi** — for multi-environment bioinformatics work
+1. **Provider** — OpenAI-compatible, OpenAI Responses API, or Anthropic.
+2. **API URL** — the vendor's base URL. Do not append `/v1`, `/chat/completions`, `/responses`, or `/v1/messages`; Wisp adds the path.
+3. **Display name** — only for the picker, e.g. `Lab DeepSeek`.
+4. **Model ID** — must match what the API accepts.
+5. **Max output tokens / context window** — catalog-known IDs (models.dev) auto-fill documented ceilings.
+6. **API key** — stored in the OS keyring, not SQLite.
 
-**R is opt-in and manual.** You need `Rscript` on PATH and the `jsonlite`
-package installed yourself. Wisp never installs R packages automatically.
+Click **Verify**, then **Save**. Pick the model in the composer.
 
-## Building from source
+![Add API access](images/04-model-edit.png)
 
-Only needed if you are developing Wisp.
+Codex / Claude Code are not HTTP models. Add them under **Settings → Models → ACP Agents**. See [Configuration](Configuration).
 
-```bash
-rustup target add wasm32-unknown-unknown
-cargo install --locked trunk
-cargo install tauri-cli --version "^2"
-```
+## Create a project and ask
 
-Plus Rust stable 1.88+, [uv](https://docs.astral.sh/uv/), and on macOS
-`xcode-select --install`.
+A project is a directory plus its conversations, Python/R environment, artifacts and research graph. Point it at a real working directory.
 
-## Headless CLI
+Try:
 
-Same agent loop, same skills, same Python/R REPLs, no window:
+- *"Load `data/counts.tsv` and show me the distribution of library sizes"*
+- *"Find recent papers on this gene and tell me which ones actually replicate"*
+- *"Set up my local environment"*
 
-```bash
-export WISP_API_KEY="<your provider key>"
-export WISP_PROVIDER="openai"
-export WISP_MODEL="deepseek-v4-pro"
-cargo run -p wisp-cli
-```
+`local-env-setup` bootstraps **uv / Python** (`.wisp/python/.venv`), **Node + `scimaster-cli`** for the `bear-*` literature skills, and **pixi**. **R is opt-in:** you install `Rscript` and `jsonlite` yourself. Wisp never installs R packages automatically.
 
 ## Where things are stored
 
 | What | Where |
 |---|---|
 | Projects, conversations, artifacts, settings | SQLite on your disk |
-| API keys, SSH passwords | OS keyring — never the database |
-| Skills | `skills/`, bundled into the installer |
-| MCP servers | `mcp-servers/`, bundled into the installer |
+| API keys, SSH passwords, channel secrets | OS keyring — never the database |
+| Bundled skills | `skills/`, inside the installer |
+| Bundled MCP | `mcp-servers/` (`bio-tools` + ketcher) |
 | Python venv | `.wisp/python/.venv` in the project |
-
-Nothing leaves your machine except calls to the model provider you configured
-and the databases a query explicitly targets.
 
 ## Next
 
-- [Built-in Tools](Built-in-Tools) — what the agent can do out of the box
-- [Skills](Skills) — the 42 bundled workflows
-- [Execution Contexts](Execution-Contexts) — adding a GPU server
-- [Interface Guide](Interface-Guide) — finding your way around
+- [Configuration](Configuration) — Settings map, ACP, credentials
+- [Execution Contexts](Execution-Contexts) — SSH hosts and Runs
+- [Skills](Skills) — the 34 bundled workflows
+- [Interface Guide](Interface-Guide) — composer, slash commands, trajectory
