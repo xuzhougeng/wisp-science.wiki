@@ -22,7 +22,7 @@ Bring your own model. Keep your science.
 | Map Settings and add a model / ACP agent | **[Configuration](Configuration)** |
 | Register SSH/WSL, submit Runs, transfer files, clean up | **[Execution Contexts](Execution-Contexts)** |
 | Browse files, export/import a project, import Codex/Claude | **[Files and Projects](Files-and-Projects)** |
-| Use bundled skills, MCP bio-tools, plugins | **[Skills](Skills)** |
+| Use bundled skills, MCP bio-tools, plugins | **[Skills](Skills)** · **[Bioinformatics Databases](Bioinformatics-Databases)** |
 | Drive your real Chrome session | **[Browser](Browser)** |
 | Composer, slash commands, trajectory, share | **[Interface Guide](Interface-Guide)** |
 | Pair Feishu / WeChat | **[Remote Access](Remote-Access)** |
@@ -33,7 +33,7 @@ Bring your own model. Keep your science.
 
 **Compute from laptop to remote servers.** Persistent Python and R kernels keep variables across cells and turns. Each conversation gets its own isolated kernel. Register local, WSL, and SSH hosts once; probe hardware; submit long **Runs** with live logs. Keys stay in the OS keyring.
 
-**Built for science.** PubMed, GEO, and ~80 other databases through the bundled `bio-tools` MCP package (plus ketcher). Offline previews for notebooks, PDFs, Office files, and images. Isolated explorations. A Publication Workspace that freezes manuscript revisions into Evidence Capsules.
+**Built for science.** PubMed, GEO, UniProt and ~80 other databases through the native `mcp_bio` catalog (23 connectors, 247 tools). Offline previews for notebooks, PDFs, Office files, and images. Isolated explorations. A Publication Workspace that freezes manuscript revisions into Evidence Capsules.
 
 **A workbench that remembers.** Restart and the full history is back. Undo a turn's file edits. Attach artifacts, files, and runtimes with `@`; search saved sessions with `#`; apply a skill with `/`. Encrypted manual sync and project transfer — nothing syncs in the background.
 
@@ -51,4 +51,4 @@ Bring your own model. Keep your science.
 
 ---
 
-*This wiki documents Wisp Science **v1.7.1** (Remote Trust). Where a page describes a boundary or a known limitation, it says so explicitly.*
+*This wiki documents Wisp Science **v1.9.0**. The Skills and Bioinformatics Databases pages match the bundled `skills/` tree and the native `wisp-bio` catalog. Where a page describes a boundary or a known limitation, it says so explicitly.*

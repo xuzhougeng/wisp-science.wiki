@@ -18,7 +18,7 @@ Open **Settings** from the sidebar gear. v1.7.1 lists these pages:
 | **Skills** | Enable/disable, **Add skill**, **Reload skills** — see [Skills](Skills) |
 | **Plugins** | Feature plugins / MCP Apps |
 | **Browser** | Auto-open, auto-close tabs, block/prefer lists — see [Browser](Browser) |
-| **Connections** | Featured bio-tools + custom MCP |
+| **Connections** | Native `mcp_bio` connectors (23 domains) + custom MCP — see [Bioinformatics Databases](Bioinformatics-Databases) |
 | **Remote Access** | Manual project sync, Feishu / WeChat / StickS3 — see [Remote Access](Remote-Access) |
 | **Credentials** | Service keys in the OS keyring |
 | **Permissions** | Remembered Allow grants (not once-only approvals) |

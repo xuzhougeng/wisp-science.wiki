@@ -22,7 +22,7 @@ WISP — *Workspace for Intelligent Scientific Practice*（面向智能科研实
 | 认清设置页，加上模型 / ACP | **[配置](Configuration-zh)** |
 | 注册 SSH/WSL、提交 Run、传文件、清理 | **[执行环境](Execution-Contexts-zh)** |
 | 浏览文件、导出/导入项目、导入 Codex/Claude | **[文件与项目](Files-and-Projects-zh)** |
-| 用内置技能、MCP 生信工具、插件 | **[技能](Skills-zh)** |
+| 用内置技能、MCP 生信工具、插件 | **[技能](Skills-zh)** · **[科研数据库](Bioinformatics-Databases-zh)** |
 | 控制你自己的 Chrome | **[浏览器](Browser-zh)** |
 | 输入框、斜杠命令、轨迹、分享 | **[界面指南](Interface-Guide-zh)** |
 | 配对飞书 / 微信 | **[远程接入](Remote-Access-zh)** |
@@ -33,7 +33,7 @@ WISP — *Workspace for Intelligent Scientific Practice*（面向智能科研实
 
 **从笔记本到远程服务器。** 持久化 Python / R 内核，变量在同一会话内跨 cell 与轮次保留；每个会话拥有独立内核。本地、WSL、SSH 主机注册一次即可探测硬件、提交带实时日志的长 **Run**。密钥只进系统钥匙串。
 
-**为科研而生。** 通过内置 `bio-tools` MCP 包（外加 ketcher）访问 PubMed、GEO 等约 80 个数据库。离线预览 notebook、PDF、Office 和图片。探索分支试方向而不改主线。出版工作区把稿件修订冻成证据胶囊。
+**为科研而生。** 通过原生 `mcp_bio` catalog（23 个连接器、247 个工具）访问 PubMed、GEO、UniProt 等约 80 个数据库。离线预览 notebook、PDF、Office 和图片。探索分支试方向而不改主线。出版工作区把稿件修订冻成证据胶囊。
 
 **会记忆的工作台。** 重启后完整历史还在。一键撤销某一轮的文件改动。`@` 附加产物与运行时，`#` 检索已保存会话，`/` 套用 skill。加密手动同步与项目迁移——绝不在后台偷跑。
 
@@ -51,4 +51,4 @@ WISP — *Workspace for Intelligent Scientific Practice*（面向智能科研实
 
 ---
 
-*本 wiki 对应 Wisp Science **v1.7.1**（Remote Trust）。凡是涉及边界或已知限制的地方，都会直接写出来。*
+*本 wiki 对应 Wisp Science **v1.9.0**。技能页和科研数据库页与内置 `skills/` 目录、原生 `wisp-bio` catalog 对齐。凡是涉及边界或已知限制的地方，都会直接写出来。*

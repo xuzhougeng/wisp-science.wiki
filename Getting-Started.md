@@ -4,7 +4,7 @@
 
 ## Install
 
-Download from [GitHub Releases](https://github.com/xuzhougeng/wisp-science/releases). The installer bundles `skills/` and `mcp-servers/`, so a release is self-contained.
+Download from [GitHub Releases](https://github.com/xuzhougeng/wisp-science/releases). The installer bundles the 34 skills and the native scientific catalog, so a release is self-contained.
 
 | Platform | Package |
 |---|---|
@@ -63,8 +63,8 @@ Try:
 |---|---|
 | Projects, conversations, artifacts, settings | SQLite on your disk |
 | API keys, SSH passwords, channel secrets | OS keyring — never the database |
-| Bundled skills | `skills/`, inside the installer |
-| Bundled MCP | `mcp-servers/` (`bio-tools` + ketcher) |
+| Bundled skills | `skills/` (34 `SKILL.md` packages), inside the installer |
+| Bundled scientific retrieval | Native `mcp_bio` catalog in-process: 23 connectors, 247 tools. Toggle domains in **Settings → Connections**. |
 | Python venv | `.wisp/python/.venv` in the project |
 
 ## Next
@@ -72,4 +72,5 @@ Try:
 - [Configuration](Configuration) — Settings map, ACP, credentials
 - [Execution Contexts](Execution-Contexts) — SSH hosts and Runs
 - [Skills](Skills) — the 34 bundled workflows
+- [Bioinformatics Databases](Bioinformatics-Databases) — 23 MCP connectors, 247 tools
 - [Interface Guide](Interface-Guide) — composer, slash commands, trajectory

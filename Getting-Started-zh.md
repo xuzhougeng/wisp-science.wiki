@@ -4,7 +4,7 @@
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/xuzhougeng/wisp-science/releases) 下载。安装包已内置 `skills/` 和 `mcp-servers/`，发行版是自包含的。
+从 [GitHub Releases](https://github.com/xuzhougeng/wisp-science/releases) 下载。安装包已内置 34 个技能和原生科研 catalog，发行版是自包含的。
 
 | 平台 | 安装包 |
 |---|---|
@@ -63,8 +63,8 @@ Codex / Claude Code 不是 HTTP 模型。到 **设置 → 模型 → ACP Agents*
 |---|---|
 | 项目、会话、产物、设置 | 你磁盘上的 SQLite |
 | API Key、SSH 密码、频道密钥 | 操作系统钥匙串——**不进**数据库 |
-| 内置技能 | `skills/`，已打进安装包 |
-| 内置 MCP | `mcp-servers/`（`bio-tools` + ketcher） |
+| 内置技能 | `skills/`（34 个 `SKILL.md` 包），已打进安装包 |
+| 内置科研检索 | 进程内原生 `mcp_bio` catalog：23 个连接器、247 个工具。在 **设置 → 连接** 开关各域。 |
 | Python 虚拟环境 | 项目里的 `.wisp/python/.venv` |
 
 ## 接下来
@@ -72,4 +72,5 @@ Codex / Claude Code 不是 HTTP 模型。到 **设置 → 模型 → ACP Agents*
 - [配置](Configuration-zh) — 设置页地图、ACP、凭据
 - [执行环境](Execution-Contexts-zh) — SSH 主机和 Run
 - [技能](Skills-zh) — 34 个内置工作流
+- [科研数据库](Bioinformatics-Databases-zh) — 23 个 MCP 连接器、247 个工具
 - [界面指南](Interface-Guide-zh) — 输入框、斜杠命令、轨迹
